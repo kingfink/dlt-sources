@@ -30,7 +30,8 @@ Repository = "https://github.com/kingfink/dlt-sources"
 packages = ["tailor_made_dlt_sources"]
 
 [tool.hatch.build.targets.sdist]
-exclude = ["sources", "tests"]
+# Keep caches, tool settings and sandbox-protected dotfiles out of the archive.
+exclude = ["sources", "tests", "/.*"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
