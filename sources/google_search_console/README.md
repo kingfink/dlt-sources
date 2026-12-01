@@ -1,4 +1,4 @@
-# google_search_console_url_inspection
+# google_search_console
 
 Google Search Console dlt source for the [URL Inspection API](https://developers.google.com/webmaster-tools/v1/urlInspection.index/inspect). Search Console's bulk performance export reports search traffic but not per-URL indexing status; this source calls the URL Inspection endpoint to collect that missing history, one URL at a time.
 
@@ -34,7 +34,7 @@ A verdict of `FAIL` or `NEUTRAL` in `index_verdict` or `rich_results_verdict` is
 Configure Google OAuth2 credentials in `.dlt/secrets.toml`. The refresh token must belong to a user with at least read access to the property in Search Console:
 
 ```toml
-[sources.google_search_console_url_inspection]
+[sources.google_search_console]
 client_id = "..."
 client_secret = "..."
 refresh_token = "..."
@@ -51,17 +51,17 @@ from datetime import date
 
 import dlt
 
-from tailor_made_dlt_sources.google_search_console_url_inspection import (
-    google_search_console_url_inspection_source,
+from tailor_made_dlt_sources.google_search_console import (
+    google_search_console_source,
 )
 
 pipeline = dlt.pipeline(
-    pipeline_name="google_search_console_url_inspection_demo",
+    pipeline_name="google_search_console_demo",
     destination="duckdb",
-    dataset_name="google_search_console_url_inspection",
+    dataset_name="google_search_console",
 )
 info = pipeline.run(
-    google_search_console_url_inspection_source(
+    google_search_console_source(
         site_url="https://example.com/",
         urls=["https://example.com/", "https://example.com/about"],
         snapshot_date=date(2024, 1, 1),

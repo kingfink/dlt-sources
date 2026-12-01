@@ -56,8 +56,8 @@ def _flatten(site_url: str, inspection_url: str, snapshot_date: date, response: 
     }
 
 
-@dlt.source(name="google_search_console_url_inspection", max_table_nesting=0)
-def google_search_console_url_inspection_source(
+@dlt.source(name="google_search_console", max_table_nesting=0)
+def google_search_console_source(
     site_url: str,
     urls: Iterable[str],
     snapshot_date: date | None = None,

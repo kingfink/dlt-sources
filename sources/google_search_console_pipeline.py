@@ -2,14 +2,14 @@
 
 Configure `.dlt/secrets.toml`:
 
-    [sources.google_search_console_url_inspection]
+    [sources.google_search_console]
     client_id = "..."
     client_secret = "..."
     refresh_token = "..."
 
 Then:
 
-    python google_search_console_url_inspection_pipeline.py
+    python google_search_console_pipeline.py
 """
 
 from __future__ import annotations
@@ -17,21 +17,21 @@ from __future__ import annotations
 import dlt
 
 try:
-    from google_search_console_url_inspection import google_search_console_url_inspection_source
+    from google_search_console import google_search_console_source
 except ImportError:
-    from tailor_made_dlt_sources.google_search_console_url_inspection import (
-        google_search_console_url_inspection_source,
+    from tailor_made_dlt_sources.google_search_console import (
+        google_search_console_source,
     )
 
 
 def main() -> None:
     pipeline = dlt.pipeline(
-        pipeline_name="google_search_console_url_inspection_demo",
+        pipeline_name="google_search_console_demo",
         destination="duckdb",
-        dataset_name="google_search_console_url_inspection",
+        dataset_name="google_search_console",
     )
     info = pipeline.run(
-        google_search_console_url_inspection_source(
+        google_search_console_source(
             site_url="https://example.com/",
             urls=["https://example.com/", "https://example.com/about"],
         )

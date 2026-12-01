@@ -7,7 +7,7 @@ from .auth import (
     SearchConsoleRateLimitExceeded,
     SearchConsoleRequestError,
 )
-from .source import google_search_console_url_inspection_source
+from .source import google_search_console_source
 
 __all__ = [
     "GOOGLE_TOKEN_URL",
@@ -15,5 +15,5 @@ __all__ = [
     "SearchConsoleClient",
     "SearchConsoleRateLimitExceeded",
     "SearchConsoleRequestError",
-    "google_search_console_url_inspection_source",
+    "google_search_console_source",
 ]

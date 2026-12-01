@@ -6,12 +6,12 @@ import dlt
 import requests
 import responses
 
-from tailor_made_dlt_sources.google_search_console_url_inspection import (
+from tailor_made_dlt_sources.google_search_console import (
     GOOGLE_TOKEN_URL,
     SEARCH_CONSOLE_INSPECT_URL,
     SearchConsoleClient,
     SearchConsoleRequestError,
-    google_search_console_url_inspection_source,
+    google_search_console_source,
 )
 
 SITE_URL = "https://example.com/"
@@ -28,7 +28,7 @@ def test_source_loads_to_duckdb_without_child_tables(tmp_path, monkeypatch):
         _stub_inspect(rsps, "https://example.com/about", verdict="NEUTRAL")
 
         info = pipeline.run(
-            google_search_console_url_inspection_source(
+            google_search_console_source(
                 site_url=SITE_URL,
                 urls=["https://example.com/", "https://example.com/about"],
                 snapshot_date=SNAPSHOT,
@@ -67,7 +67,7 @@ def test_same_day_retry_merges_instead_of_duplicating(tmp_path, monkeypatch):
         _stub_token(rsps)
         _stub_inspect(rsps, "https://example.com/", verdict="NEUTRAL")
         pipeline.run(
-            google_search_console_url_inspection_source(
+            google_search_console_source(
                 site_url=SITE_URL,
                 urls=["https://example.com/"],
                 snapshot_date=SNAPSHOT,
@@ -78,7 +78,7 @@ def test_same_day_retry_merges_instead_of_duplicating(tmp_path, monkeypatch):
         )
         _stub_inspect(rsps, "https://example.com/", verdict="PASS")
         pipeline.run(
-            google_search_console_url_inspection_source(
+            google_search_console_source(
                 site_url=SITE_URL,
                 urls=["https://example.com/"],
                 snapshot_date=SNAPSHOT,
@@ -101,7 +101,7 @@ def test_different_snapshot_date_keeps_earlier_day(tmp_path, monkeypatch):
         _stub_token(rsps)
         _stub_inspect(rsps, "https://example.com/", verdict="PASS")
         pipeline.run(
-            google_search_console_url_inspection_source(
+            google_search_console_source(
                 site_url=SITE_URL,
                 urls=["https://example.com/"],
                 snapshot_date=date(2024, 1, 1),
@@ -112,7 +112,7 @@ def test_different_snapshot_date_keeps_earlier_day(tmp_path, monkeypatch):
         )
         _stub_inspect(rsps, "https://example.com/", verdict="FAIL")
         pipeline.run(
-            google_search_console_url_inspection_source(
+            google_search_console_source(
                 site_url=SITE_URL,
                 urls=["https://example.com/"],
                 snapshot_date=date(2024, 1, 2),
@@ -129,7 +129,7 @@ def test_different_snapshot_date_keeps_earlier_day(tmp_path, monkeypatch):
 def test_graceful_exit_on_rate_limit_records_status(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(
-        "tailor_made_dlt_sources.google_search_console_url_inspection.auth.time.sleep",
+        "tailor_made_dlt_sources.google_search_console.auth.time.sleep",
         lambda *_: None,
     )
     pipeline = _make_pipeline(tmp_path)
@@ -146,7 +146,7 @@ def test_graceful_exit_on_rate_limit_records_status(tmp_path, monkeypatch):
 
         status = {}
         info = pipeline.run(
-            google_search_console_url_inspection_source(
+            google_search_console_source(
                 site_url=SITE_URL,
                 urls=["https://example.com/", "https://example.com/about"],
                 snapshot_date=SNAPSHOT,
@@ -166,7 +166,7 @@ def test_graceful_exit_on_rate_limit_records_status(tmp_path, monkeypatch):
 
 def test_request_error_raises_instead_of_dropping_url(monkeypatch):
     monkeypatch.setattr(
-        "tailor_made_dlt_sources.google_search_console_url_inspection.auth.time.sleep",
+        "tailor_made_dlt_sources.google_search_console.auth.time.sleep",
         lambda *_: None,
     )
     with responses.RequestsMock(assert_all_requests_are_fired=False) as rsps:
@@ -187,7 +187,7 @@ def test_request_error_raises_instead_of_dropping_url(monkeypatch):
 
 def test_get_retries_on_connection_error(monkeypatch):
     monkeypatch.setattr(
-        "tailor_made_dlt_sources.google_search_console_url_inspection.auth.time.sleep",
+        "tailor_made_dlt_sources.google_search_console.auth.time.sleep",
         lambda *_: None,
     )
     with responses.RequestsMock(assert_all_requests_are_fired=False) as rsps:
